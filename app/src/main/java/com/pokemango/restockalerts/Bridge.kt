@@ -150,6 +150,9 @@ class Bridge(private val activity: MainActivity) {
     }
 
     @JavascriptInterface
+    fun version(): String = BuildConfig.VERSION_NAME
+
+    @JavascriptInterface
     fun openInBrowser(url: String): Boolean {
         val safe = Alert.safeUrl(url)
         if (safe.isEmpty()) return false

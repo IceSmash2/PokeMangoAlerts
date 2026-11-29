@@ -11,6 +11,10 @@ on:
         description: "Build number (raise by 1 for every release)"
         required: true
         default: "1"
+      notes:
+        description: "What's new, shown to people in the update prompt (one short line per change)"
+        required: false
+        default: ""
       publish:
         description: "Publish a GitHub release (yes or no)"
         required: true
@@ -73,4 +77,5 @@ jobs:
         with:
           tag_name: v${{ inputs.version }}
           name: PokéMango Alerts ${{ inputs.version }}
+          body: ${{ inputs.notes }}
           files: PokeMangoAlerts-${{ inputs.version }}.apk
