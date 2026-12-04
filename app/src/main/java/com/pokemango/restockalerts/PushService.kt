@@ -17,6 +17,10 @@ class PushService : FirebaseMessagingService() {
         if (!Prefs.addHistory(this, alert)) return
         Events.onHistory?.invoke()
         Notifier.ensureChannels(this)
+        if (data["silent"] == "1") {
+            Notifier.notifyQuietly(this, alert.notifId(), Notifier.build(this, alert, Notifier.CH_QUIET, false))
+            return
+        }
         try {
             AlertService.play(this, alert)
         } catch (e: Exception) {

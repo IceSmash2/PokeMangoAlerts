@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 object Notifier {
     const val CH_ALERTS = "alerts"
     const val CH_BACKUP = "alerts_backup"
+    const val CH_QUIET = "alerts_quiet"
     private val VIBRATION = longArrayOf(0, 600, 200, 600, 200, 600, 200, 1200)
 
     fun ensureChannels(ctx: Context) {
@@ -41,7 +42,14 @@ object Notifier {
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
 
-        nm.createNotificationChannels(listOf(alerts, backup))
+        val quiet = NotificationChannel(CH_QUIET, "Sleep mode alerts", NotificationManager.IMPORTANCE_LOW).apply {
+            description = "Alerts that arrive during your sleep hours. No sound and no vibration."
+            setSound(null, null)
+            enableVibration(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+
+        nm.createNotificationChannels(listOf(alerts, backup, quiet))
     }
 
     private fun openIntent(ctx: Context, code: Int, url: String): PendingIntent {
@@ -67,8 +75,8 @@ object Notifier {
             .setContentTitle(a.title)
             .setContentText(a.body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(a.body))
-            .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(if (channel == CH_QUIET) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_MAX)
+            .setCategory(if (channel == CH_QUIET) NotificationCompat.CATEGORY_MESSAGE else NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setWhen(a.ts)
             .setShowWhen(true)
