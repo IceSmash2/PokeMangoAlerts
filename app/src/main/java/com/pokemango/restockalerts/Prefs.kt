@@ -31,6 +31,12 @@ object Prefs {
         sp(ctx).edit().putString("custom_name", name).apply()
     }
 
+    fun bars(ctx: Context): String = sp(ctx).getString("bars", "") ?: ""
+
+    fun setBars(ctx: Context, value: String) {
+        sp(ctx).edit().putString("bars", value).apply()
+    }
+
     fun token(ctx: Context): String = sp(ctx).getString("token", "") ?: ""
 
     fun setToken(ctx: Context, token: String) {

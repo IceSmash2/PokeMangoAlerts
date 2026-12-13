@@ -12,6 +12,9 @@ an alert history kept on the phone.
 - `MainActivity` loads `https://<your-service>.onrender.com/app/` in a WebView. The page detects the
   `AndroidApp` bridge (`Bridge.kt`) and registers this phone as an Android (`fcm`) device instead of using
   browser push.
+- The page reports its theme colors through `setBars`, and `MainActivity.applyBars` colors the status bar, the
+  navigation bar and the window behind the page to match. The last choice is kept so the next launch starts in
+  the same colors. An older page without `setBars` leaves the bars dark navy.
 - `PushService` receives the alert message, saves it to the history, and starts `AlertService`.
 - `AlertService` is a foreground service. It shows the alert notification and plays the chosen tone through
   `TonePlayer` on the alarm volume until it ends, you tap Stop, swipe the notification away, press a volume

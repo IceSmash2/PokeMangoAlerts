@@ -4,6 +4,8 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -19,6 +21,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import com.google.firebase.messaging.FirebaseMessaging
 
 class MainActivity : AppCompatActivity() {
@@ -49,6 +52,22 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Colors the status bar, the navigation bar and the window behind the page. The last choice is kept so the
+    // next launch starts in the same colors before the page has loaded.
+    fun applyBars(top: String, bottom: String, dark: Boolean, save: Boolean) {
+        val hex = Regex("^#[0-9a-fA-F]{6}$")
+        if (!hex.matches(top) || !hex.matches(bottom)) return
+        val topColor = Color.parseColor(top)
+        val bottomColor = Color.parseColor(bottom)
+        window.statusBarColor = topColor
+        window.navigationBarColor = bottomColor
+        window.setBackgroundDrawable(ColorDrawable(topColor))
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !dark
+        controller.isAppearanceLightNavigationBars = !dark
+        if (save) Prefs.setBars(this, top + "|" + bottom + "|" + (if (dark) "1" else "0"))
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +75,8 @@ class MainActivity : AppCompatActivity() {
 
         web = WebView(this)
         setContentView(web)
+        val saved = Prefs.bars(this).split("|")
+        if (saved.size == 3) applyBars(saved[0], saved[1], saved[2] == "1", false)
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true

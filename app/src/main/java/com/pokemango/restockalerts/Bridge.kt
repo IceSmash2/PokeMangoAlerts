@@ -152,6 +152,12 @@ class Bridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun version(): String = BuildConfig.VERSION_NAME
 
+    // The page reports its theme colors so the status and navigation bars can match them.
+    @JavascriptInterface
+    fun setBars(top: String, bottom: String, dark: Boolean) {
+        activity.runOnUiThread { activity.applyBars(top, bottom, dark, true) }
+    }
+
     @JavascriptInterface
     fun openInBrowser(url: String): Boolean {
         val safe = Alert.safeUrl(url)
